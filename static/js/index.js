@@ -1,14 +1,58 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Mobile navbar burger toggle
-  document.querySelectorAll('.navbar-burger').forEach((burger) => {
+  // 1. Mobile navbar toggle
+  document.querySelectorAll('.nav-burger').forEach((burger) => {
     burger.addEventListener('click', () => {
       const target = document.getElementById(burger.dataset.target);
-      burger.classList.toggle('is-active');
-      if (target) target.classList.toggle('is-active');
+      const active = burger.classList.toggle('is-active');
+      burger.setAttribute('aria-expanded', String(active));
+      if (target) target.classList.toggle('is-active', active);
     });
   });
 
-  // 2. Reusable interactive split-slider factory
+  // 2. Fast in-memory image cache + atomic pair swapper
+  const imgCache = new Map();
+  function preloadImage(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const img = new Image();
+    img.decoding = 'async';
+    const promise = new Promise((resolve) => {
+      img.onload = () => {
+        if (img.decode) {
+          img.decode().catch(() => {}).finally(() => resolve(url));
+        } else {
+          resolve(url);
+        }
+      };
+      img.onerror = () => resolve(url);
+      img.src = url;
+    });
+    imgCache.set(url, promise);
+    return promise;
+  }
+
+  function swapPairAtomically(stage, leftImg, rightImg, leftUrl, rightUrl, tokenRef, onDone) {
+    const token = ++tokenRef.id;
+    const pLeft = preloadImage(leftUrl);
+    const pRight = preloadImage(rightUrl);
+
+    // If not already settled synchronously, show subtle loading feedback
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled && token === tokenRef.id && stage) stage.classList.add('is-loading');
+    }, 60);
+
+    Promise.all([pLeft, pRight]).then(() => {
+      settled = true;
+      clearTimeout(timer);
+      if (token !== tokenRef.id) return;
+      if (leftImg) leftImg.src = leftUrl;
+      if (rightImg) rightImg.src = rightUrl;
+      if (stage) stage.classList.remove('is-loading');
+      if (onDone) onDone();
+    });
+  }
+
+  // 3. Reusable interactive split-slider factory
   function initComparisonSlider({ stageId, overlayId, dividerId }) {
     const stage = document.getElementById(stageId);
     const overlay = document.getElementById(overlayId);
@@ -59,15 +103,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     setSplit(50);
-    return { setSplit };
+    return { stage, setSplit };
   }
 
-  // 3. Main 9-Benchmark Novel View Slider
+  // 4. Main Visual Gallery Slider (with instant hover prefetch + background preload)
   const mainSlider = initComparisonSlider({
     stageId: 'compareStage',
     overlayId: 'compareOverlay',
     dividerId: 'compareDivider',
   });
+  const mainToken = { id: 0 };
 
   const gtImg = document.getElementById('compareGt');
   const predImg = document.getElementById('comparePred');
@@ -77,48 +122,90 @@ document.addEventListener('DOMContentLoaded', () => {
   const telDepth = document.getElementById('telDepth');
   const telFps = document.getElementById('telFps');
   const telVram = document.getElementById('telVram');
+  const galleryTabs = Array.from(document.querySelectorAll('#compareTabs .compare-tab'));
 
-  document.querySelectorAll('#compareTabs .compare-tab').forEach((tab) => {
+  galleryTabs.forEach((tab) => {
+    const scene = tab.dataset.scene;
+    const gtUrl = `./static/images/pairs/${scene}_gt.jpg`;
+    const predUrl = `./static/images/pairs/${scene}_pred.jpg`;
+
+    const warm = () => {
+      preloadImage(gtUrl);
+      preloadImage(predUrl);
+    };
+    tab.addEventListener('pointerenter', warm, { once: true });
+    tab.addEventListener('focus', warm, { once: true });
+
     tab.addEventListener('click', () => {
-      document.querySelectorAll('#compareTabs .compare-tab').forEach((t) => t.classList.remove('is-active'));
+      galleryTabs.forEach((t) => t.classList.remove('is-active'));
       tab.classList.add('is-active');
-      const scene = tab.dataset.scene;
-      if (gtImg) gtImg.src = `./static/images/pairs/${scene}_gt.jpg`;
-      if (predImg) predImg.src = `./static/images/pairs/${scene}_pred.jpg`;
       if (telMeta) telMeta.innerHTML = tab.dataset.meta || '';
       if (telPsnr) telPsnr.textContent = tab.dataset.psnr || '—';
       if (telSsim) telSsim.textContent = tab.dataset.ssim || '—';
       if (telDepth) telDepth.textContent = tab.dataset.depth || '—';
       if (telFps) telFps.textContent = tab.dataset.fps || '—';
       if (telVram) telVram.textContent = tab.dataset.vram || '—';
-      if (mainSlider) mainSlider.setSplit(50);
+      swapPairAtomically(mainSlider?.stage, gtImg, predImg, gtUrl, predUrl, mainToken, () => {
+        if (mainSlider) mainSlider.setSplit(50);
+      });
     });
   });
 
-  // 4. Exposure Ablation Slider
+  // 5. Outdoor Illumination Comparison Slider
   const ablationSlider = initComparisonSlider({
     stageId: 'ablationStage',
     overlayId: 'ablationOverlay',
     dividerId: 'ablationDivider',
   });
+  const ablToken = { id: 0 };
 
   const ablationGt = document.getElementById('ablationGt');
   const ablationFull = document.getElementById('ablationFull');
   const ablationNote = document.getElementById('ablationNote');
+  const ablationTabs = Array.from(document.querySelectorAll('#ablationTabs .compare-tab'));
 
-  document.querySelectorAll('#ablationTabs .compare-tab').forEach((tab) => {
+  ablationTabs.forEach((tab) => {
+    const key = tab.dataset.abl;
+    const gtUrl = `./static/images/ablation/${key}_obs.jpg`;
+    const fullUrl = `./static/images/ablation/${key}_full.jpg`;
+
+    const warm = () => {
+      preloadImage(gtUrl);
+      preloadImage(fullUrl);
+    };
+    tab.addEventListener('pointerenter', warm, { once: true });
+    tab.addEventListener('focus', warm, { once: true });
+
     tab.addEventListener('click', () => {
-      document.querySelectorAll('#ablationTabs .compare-tab').forEach((t) => t.classList.remove('is-active'));
+      ablationTabs.forEach((t) => t.classList.remove('is-active'));
       tab.classList.add('is-active');
-      const key = tab.dataset.abl;
-      if (ablationGt) ablationGt.src = `./static/images/ablation/${key}_obs.jpg`;
-      if (ablationFull) ablationFull.src = `./static/images/ablation/${key}_full.jpg`;
       if (ablationNote) ablationNote.textContent = tab.dataset.note || '';
-      if (ablationSlider) ablationSlider.setSplit(50);
+      swapPairAtomically(ablationSlider?.stage, ablationGt, ablationFull, gtUrl, fullUrl, ablToken, () => {
+        if (ablationSlider) ablationSlider.setSplit(50);
+      });
     });
   });
 
-  // 5. Benchmark Table Tabs
+  // 6. Quietly preload all tiny (~1.2 MB total) slider pairs in the background right after first paint
+  const warmAllPairs = () => {
+    galleryTabs.forEach((tab) => {
+      const s = tab.dataset.scene;
+      preloadImage(`./static/images/pairs/${s}_gt.jpg`);
+      preloadImage(`./static/images/pairs/${s}_pred.jpg`);
+    });
+    ablationTabs.forEach((tab) => {
+      const k = tab.dataset.abl;
+      preloadImage(`./static/images/ablation/${k}_obs.jpg`);
+      preloadImage(`./static/images/ablation/${k}_full.jpg`);
+    });
+  };
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(warmAllPairs, { timeout: 1200 });
+  } else {
+    setTimeout(warmAllPairs, 400);
+  }
+
+  // 7. Benchmark Table Tabs
   const benchSeqComp = document.getElementById('benchSeqComp');
   const benchGold3 = document.getElementById('benchGold3');
   document.querySelectorAll('[data-bench-tab]').forEach((btn) => {
