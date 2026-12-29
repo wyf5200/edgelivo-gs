@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="EdgeLIVO-GS: Real-Time Outdoor LiDAR-Inertial-Visual Gaussian Splatting">
+  <meta name="keywords" content="EdgeLIVO-GS, LiDAR-Inertial-Visual SLAM, 3D Gaussian Splatting, Real-Time Outdoor Mapping">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EdgeLIVO-GS: Real-Time Outdoor LiDAR-Inertial-Visual Gaussian Splatting</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700|JetBrains+Mono:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar is-spaced has-shadow-subtle" role="navigation" aria-label="main navigation">
+    <div class="container is-max-desktop">
+      <div class="navbar-brand">
+        <a class="navbar-item brand-title" href="#">
+          <span class="brand-dot"></span>
+          <span>EdgeLIVO-GS</span>
+        </a>
+        <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mainNavbar">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div id="mainNavbar" class="navbar-menu">
+        <div class="navbar-end">
+          <a class="navbar-item" href="#overview">Overview</a>
+          <a class="navbar-item" href="#demos">Live Demos</a>
+          <a class="navbar-item" href="#gallery">Visual Gallery</a>
+          <a class="navbar-item" href="#ablation">Visual Comparisons</a>
+          <a class="navbar-item" href="#benchmarks">Benchmarks</a>
+          <a class="navbar-item" href="#BibTeX">BibTeX</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <div class="status-pill">
+              <i class="fas fa-microchip"></i>
+              <span>Single RTX 4060 Laptop (8&nbsp;GB) &middot; 1&times; Real-Time &middot; Under Review</span>
+            </div>
+
+            <h1 class="title is-1 publication-title">
+              <span class="title-accent">EdgeLIVO-GS</span>: Real-Time Outdoor LiDAR-Inertial-Visual Gaussian Splatting
+            </h1>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Anonymous Authors</span>
+            </div>
+            <div class="is-size-6 publication-affiliations">
+              <span class="author-block">Anonymous Preprint &middot; Under Review (2026)</span>
+            </div>
+
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="javascript:void(0)" class="external-link button is-normal is-rounded is-dark coming-soon-btn" aria-disabled="true" title="Paper PDF will be released upon acceptance">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper <small>(Soon)</small></span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="javascript:void(0)" class="external-link button is-normal is-rounded is-dark coming-soon-btn" aria-disabled="true" title="arXiv preprint coming soon">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv <small>(Soon)</small></span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="javascript:void(0)" class="external-link button is-normal is-rounded is-dark coming-soon-btn" aria-disabled="true" title="Code will be open-sourced upon publication">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code <small>(Soon)</small></span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#demos" class="external-link button is-normal is-rounded is-primary-ink">
+                  <span class="icon"><i class="fas fa-film"></i></span>
+                  <span>Live Demos</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#gallery" class="external-link button is-normal is-rounded is-primary-teal">
+                  <span class="icon"><i class="fas fa-sliders"></i></span>
+                  <span>Visual Gallery</span>
+                </a>
+              </span>
+            </div>
+
+            <!-- Hero Teaser Video -->
+            <div class="teaser-wrap">
+              <div class="media-frame">
+                <video id="teaser-video" autoplay muted loop playsinline controls preload="metadata">
+                  <source src="./static/videos/teaser_flythrough.mp4" type="video/mp4">
+                </video>
+              </div>
+              <p class="media-caption">
+                Free-viewpoint novel-view RGB and metric depth rendering on <em>Retail Street</em>, reconstructed online on an 8&nbsp;GB RTX&nbsp;4060 Laptop GPU.
+              </p>
+            </div>
+
+            <!-- Concise 2-Card Summary Strip -->
+            <div class="kpi-grid kpi-grid-2">
+              <div class="kpi-card">
+                <div class="kpi-value">9 Benchmarks</div>
+                <div class="kpi-label">31 / 31 Sequences Converged</div>
+                <div class="kpi-sub">Handheld, Ground Vehicle &amp; Aerial UAV (84k+ frames)</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-value">1&times; Real-Time</div>
+                <div class="kpi-label">0.36&ndash;3.9&nbsp;GB Peak VRAM</div>
+                <div class="kpi-sub">Runs natively on a single 8&nbsp;GB RTX 4060 Laptop</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concise High-Level Overview (No Method Details) -->
+  <section class="section section-tinted" id="overview">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-10">
+          <div class="tldr-box">
+            <div class="tldr-icon">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <div>
+              <strong class="tldr-title">Overview:</strong>
+              <span>
+                <strong>EdgeLIVO-GS</strong> is an online LiDAR-Inertial-Visual 3D Gaussian Splatting mapping system engineered for large-scale outdoor environments on a single 8&nbsp;GB laptop GPU. Across handheld, ground-vehicle, and aerial UAV platforms, it reconstructs photorealistic novel views and metric depth in real time under diverse lighting and motion conditions.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- High-Res Side-by-Side Original vs Rendered GIF Demos -->
+  <section class="section" id="demos">
+    <div class="container is-max-desktop">
+      <div class="has-text-centered">
+        <h2 class="title is-3 section-heading">Real-Time Online Mapping Demos</h2>
+        <p class="section-subtitle">
+          High-resolution side-by-side <strong>Original Input</strong> (left) vs <strong>Online Rendered View</strong> (right), captured strictly online on an RTX&nbsp;4060 Laptop (8&nbsp;GB).
+        </p>
+      </div>
+
+      <div class="demo-stack">
+        <div class="demo-card">
+          <div class="demo-card-header">
+            <span class="demo-tag tag-ink">Handheld &middot; FAST-LIVO2 &middot; Retail Street</span>
+            <span class="demo-stat">28.49 dB PSNR &middot; 699 FPS &middot; 720 MB VRAM</span>
+          </div>
+          <div class="gif-stage">
+            <img src="./static/images/demos/retail_online.gif" alt="Retail Street original input vs EdgeLIVO-GS online rendering" loading="lazy">
+            <span class="compare-badge compare-badge-left">Original</span>
+            <span class="compare-badge compare-badge-right badge-teal">EdgeLIVO-GS</span>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-header">
+            <span class="demo-tag tag-teal">Aerial UAV &middot; MARS-LVIG &middot; HKisland 03 (90&nbsp;m)</span>
+            <span class="demo-stat">19.27 dB PSNR &middot; 282 FPS &middot; 1.06 GB VRAM</span>
+          </div>
+          <div class="gif-stage">
+            <img src="./static/images/demos/hkisland_online.gif" alt="HKisland 03 original input vs EdgeLIVO-GS online rendering" loading="lazy">
+            <span class="compare-badge compare-badge-left">Original</span>
+            <span class="compare-badge compare-badge-right badge-teal">EdgeLIVO-GS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated High-Quality Held-Out Novel View Gallery -->
+  <section class="section section-tinted" id="gallery">
+    <div class="container is-max-desktop">
+      <div class="has-text-centered">
+        <h2 class="title is-3 section-heading">Held-Out Novel View Gallery</h2>
+        <p class="section-subtitle">
+          Drag the slider to compare <strong>Ground Truth</strong> (left) against <strong>EdgeLIVO-GS</strong> rendered held-out views (right, 80% unseen test frames).
+        </p>
+      </div>
+
+      <div class="compare-wrapper">
+        <div class="compare-tabs" id="compareTabs" role="tablist" aria-label="Scene selector">
+          <button class="compare-tab is-active" data-scene="retail" data-meta="FAST-LIVO2 &middot; Handheld" data-psnr="28.49 dB" data-ssim="0.885" data-depth="0.138 m" data-fps="699 FPS" data-vram="720 MB">Retail Street</button>
+          <button class="compare-tab" data-scene="lecture" data-meta="FAST-LIVO2 &middot; Handheld" data-psnr="35.30 dB" data-ssim="0.925" data-depth="0.083 m" data-fps="869 FPS" data-vram="630 MB">Lecture Center</button>
+          <button class="compare-tab" data-scene="cbd02" data-meta="FAST-LIVO2 &middot; Handheld" data-psnr="27.79 dB" data-ssim="0.890" data-depth="0.124 m" data-fps="486 FPS" data-vram="835 MB">CBD Building 02</button>
+          <button class="compare-tab" data-scene="garden" data-meta="FAST-LIVO2 &middot; Handheld" data-psnr="27.06 dB" data-ssim="0.767" data-depth="0.158 m" data-fps="697 FPS" data-vram="682 MB">Centennial Garden</button>
+          <button class="compare-tab" data-scene="main" data-meta="FAST-LIVO2 &middot; Handheld" data-psnr="26.42 dB" data-ssim="0.832" data-depth="0.249 m" data-fps="702 FPS" data-vram="661 MB">HKU Main Bldg</button>
+          <button class="compare-tab" data-scene="visual" data-meta="FAST-LIVO &middot; Handheld" data-psnr="24.68 dB" data-ssim="0.795" data-depth="0.279 m" data-fps="389 FPS" data-vram="750 MB">Visual Challenge</button>
+          <button class="compare-tab" data-scene="campus" data-meta="R&sup3;LIVE &middot; Campus" data-psnr="22.68 dB" data-ssim="0.744" data-depth="0.815 m" data-fps="230 FPS" data-vram="1.16 GB">HKU Campus 00</button>
+          <button class="compare-tab" data-scene="hkisland" data-meta="MARS-LVIG &middot; Aerial UAV" data-psnr="19.27 dB" data-ssim="0.676" data-depth="0.408 m" data-fps="282 FPS" data-vram="1.06 GB">HKisland 03</button>
+          <button class="compare-tab" data-scene="m3dgr_grass" data-meta="M3DGR &middot; Ground UGV" data-psnr="21.05 dB" data-ssim="0.610" data-depth="1.759 m" data-fps="805 FPS" data-vram="459 MB">M3DGR Grass02</button>
+          <button class="compare-tab" data-scene="whole_out" data-meta="WHOLE &middot; Outdoor" data-psnr="25.21 dB" data-ssim="0.800" data-depth="0.539 m" data-fps="968 FPS" data-vram="369 MB">WHOLE outdoor_02</button>
+        </div>
+
+        <!-- Per-Scene Telemetry Strip -->
+        <div class="telemetry-bar" id="compareTelemetry">
+          <div class="telemetry-item"><span class="t-label">Dataset</span><strong id="telMeta">FAST-LIVO2 &middot; Handheld</strong></div>
+          <div class="telemetry-item"><span class="t-label">Seq PSNR</span><strong id="telPsnr">28.49 dB</strong></div>
+          <div class="telemetry-item"><span class="t-label">Seq SSIM</span><strong id="telSsim">0.885</strong></div>
+          <div class="telemetry-item"><span class="t-label">Depth MAE</span><strong id="telDepth">0.138 m</strong></div>
+          <div class="telemetry-item"><span class="t-label">Render FPS</span><strong id="telFps">699 FPS</strong></div>
+          <div class="telemetry-item"><span class="t-label">Peak VRAM</span><strong id="telVram">720 MB</strong></div>
+        </div>
+
+        <div class="compare-stage" id="compareStage">
+          <img id="comparePred" src="./static/images/pairs/retail_pred.jpg" alt="EdgeLIVO-GS rendered novel view" draggable="false">
+          <div class="compare-overlay" id="compareOverlay">
+            <img id="compareGt" src="./static/images/pairs/retail_gt.jpg" alt="Ground truth image" draggable="false">
+          </div>
+          <span class="compare-badge compare-badge-left">Ground Truth</span>
+          <span class="compare-badge compare-badge-right">EdgeLIVO-GS</span>
+          <div class="compare-divider" id="compareDivider" role="slider" aria-label="Comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="compare-handle">
+              <i class="fas fa-arrows-left-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated Multi-Platform & Fine Detail Strips -->
+      <div class="gallery-block">
+        <img src="./static/images/qualitative_overview.jpg" alt="Qualitative comparison across outdoor datasets" class="figure-img figure-bordered">
+        <p class="figure-caption has-text-centered">
+          Representative held-out novel views across handheld, campus, and aerial UAV sequences.
+        </p>
+      </div>
+
+      <div class="gallery-block">
+        <img src="./static/images/qualitative_details.jpg" alt="Fine-grained rendering detail comparison" class="figure-img figure-bordered">
+        <p class="figure-caption has-text-centered">
+          Close-up reconstruction of fine signage, perforated facades, metallic lettering, and brickwork.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Lighting & Rendering Comparisons -->
+  <section class="section" id="ablation">
+    <div class="container is-max-desktop">
+      <div class="has-text-centered">
+        <h2 class="title is-3 section-heading">Outdoor Illumination Comparisons</h2>
+        <p class="section-subtitle">
+          Drag to compare <strong>Ground Truth</strong> (left) against <strong>EdgeLIVO-GS</strong> (right) under real-world outdoor lighting transitions.
+        </p>
+      </div>
+
+      <div class="compare-wrapper">
+        <div class="compare-tabs" id="ablationTabs" role="tablist" aria-label="Visual comparison selector">
+          <button class="compare-tab is-active" data-abl="main" data-note="Indoor-to-outdoor walkway lighting transition.">HKU Main Building</button>
+          <button class="compare-tab" data-abl="cbd03" data-note="High-contrast outdoor canopy shadow and red signage.">CBD Building 03</button>
+          <button class="compare-tab" data-abl="retail" data-note="Commercial street storefront reconstruction.">Retail Street</button>
+        </div>
+
+        <div class="compare-stage" id="ablationStage">
+          <img id="ablationFull" src="./static/images/ablation/main_full.jpg" alt="EdgeLIVO-GS rendered view" draggable="false">
+          <div class="compare-overlay" id="ablationOverlay">
+            <img id="ablationGt" src="./static/images/ablation/main_obs.jpg" alt="Ground Truth" draggable="false">
+          </div>
+          <span class="compare-badge compare-badge-left">Ground Truth</span>
+          <span class="compare-badge compare-badge-right badge-teal">EdgeLIVO-GS</span>
+          <div class="compare-divider" id="ablationDivider" role="slider" aria-label="Comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="compare-handle">
+              <i class="fas fa-arrows-left-right"></i>
+            </div>
+          </div>
+        </div>
+        <p class="media-caption" id="ablationCaption">
+          <span id="ablationNote">Shade-to-sunlight exposure transition along walkway wall.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Balanced Cross-Method Benchmark Comparisons -->
+  <section class="section section-tinted" id="benchmarks">
+    <div class="container is-max-desktop">
+      <div class="has-text-centered">
+        <h2 class="title is-3 section-heading">Benchmark Comparisons</h2>
+        <p class="section-subtitle">
+          Balanced quantitative comparisons across public outdoor benchmarks (showing both where EdgeLIVO-GS leads and where heavier baselines lead).
+        </p>
+
+        <div class="view-switch" role="tablist" aria-label="Benchmark table tabs">
+          <button class="view-switch-btn is-active" data-bench-tab="seqcomp" type="button">
+            <i class="fas fa-chart-simple"></i> FAST-LIVO2 / FAST-LIVO / R&sup3;LIVE / MARS-LVIG
+          </button>
+          <button class="view-switch-btn" data-bench-tab="gold3" type="button">
+            <i class="fas fa-table"></i> M2DGR / M3DGR / WHOLE
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Sequence-level Balanced Comparison (Wins & Losses) -->
+      <div id="benchSeqComp" class="bench-panel">
+        <div class="table-wrap">
+          <table class="table is-fullwidth academic-table">
+            <thead>
+              <tr>
+                <th class="has-text-left">Dataset</th>
+                <th class="has-text-left">Sequence</th>
+                <th class="col-highlight">EdgeLIVO-GS</th>
+                <th>RMGS-SLAM</th>
+                <th>Gaussian-LIC2</th>
+                <th>GS-LIVM</th>
+                <th>MonoGS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="has-text-left" rowspan="3"><strong>FAST-LIVO2</strong></td>
+                <td class="has-text-left"><code>Retail_Street</code></td>
+                <td class="col-highlight"><strong>28.49</strong></td>
+                <td>28.44</td>
+                <td>24.64</td>
+                <td>17.34</td>
+                <td>25.53</td>
+              </tr>
+              <tr>
+                <td class="has-text-left"><code>CBD_Building_02</code></td>
+                <td class="col-highlight"><strong>27.79</strong></td>
+                <td>27.64</td>
+                <td>23.16</td>
+                <td>13.57</td>
+                <td>23.04</td>
+              </tr>
+              <tr>
+                <td class="has-text-left"><code>HKU_Lecture_Center_01</code></td>
+                <td class="col-highlight">35.30</td>
+                <td><strong>35.63</strong></td>
+                <td>31.21</td>
+                <td>21.48</td>
+                <td>30.22</td>
+              </tr>
+              <tr>
+                <td class="has-text-left" rowspan="2"><strong>FAST-LIVO</strong></td>
+                <td class="has-text-left"><code>Visual_Challenge</code></td>
+                <td class="col-highlight"><strong>24.68</strong></td>
+                <td>&mdash;</td>
+                <td>23.44</td>
+                <td>21.81</td>
+                <td>15.36</td>
+              </tr>
+              <tr>
+                <td class="has-text-left"><code>hku1</code></td>
+                <td class="col-highlight">23.03</td>
+                <td>&mdash;</td>
+                <td><strong>23.74</strong></td>
+                <td>14.99</td>
+                <td>13.44</td>
+              </tr>
+              <tr>
+                <td class="has-text-left"><strong>R&sup3;LIVE</strong></td>
+                <td class="has-text-left"><code>hku_campus_seq_00</code></td>
+                <td class="col-highlight">22.68</td>
+                <td>&mdash;</td>
+                <td><strong>24.34</strong></td>
+                <td>22.43</td>
+                <td>15.41</td>
+              </tr>
+              <tr>
+                <td class="has-text-left" rowspan="2"><strong>MARS-LVIG</strong></td>
+                <td class="has-text-left"><code>HKairport03</code></td>
+                <td class="col-highlight"><strong>20.30</strong></td>
+                <td>19.64</td>
+                <td>14.84</td>
+                <td>&times;</td>
+                <td>16.55</td>
+              </tr>
+              <tr>
+                <td class="has-text-left"><code>HKisland03</code></td>
+                <td class="col-highlight">19.27</td>
+                <td><strong>19.55</strong></td>
+                <td>17.65</td>
+                <td>2.96</td>
+                <td>13.87</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="figure-caption has-text-centered">
+            Held-out PSNR (dB &uarr;) across shared sequences; <strong>bold</strong> indicates the highest score in each row.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab 2: M2DGR / M3DGR / WHOLE Balanced Comparison -->
+      <div id="benchGold3" class="bench-panel is-hidden">
+        <div class="table-wrap">
+          <table class="table is-fullwidth academic-table">
+            <thead>
+              <tr>
+                <th class="has-text-left">Benchmark</th>
+                <th>Metric</th>
+                <th class="col-highlight">EdgeLIVO-GS</th>
+                <th>GOLD-SLAM</th>
+                <th>Gaussian-LIC2</th>
+                <th>PanoGS-SLAM</th>
+                <th>GOLD-SLAM (Orin NX)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="has-text-left" rowspan="4"><strong>M2DGR</strong><br><small>4 seqs</small></td>
+                <td>PSNR &uarr;</td>
+                <td class="col-highlight"><strong>21.58 dB</strong></td>
+                <td>18.72 dB</td>
+                <td>18.94 dB</td>
+                <td>15.95 dB</td>
+                <td>15.99 dB</td>
+              </tr>
+              <tr>
+                <td>SSIM &uarr;</td>
+                <td class="col-highlight"><strong>0.714</strong></td>
+                <td>0.670</td>
+                <td>0.683</td>
+                <td>0.570</td>
+                <td>0.549</td>
+              </tr>
+              <tr>
+                <td>Depth MAE &darr;</td>
+                <td class="col-highlight">2.406 m</td>
+                <td><strong>1.653 m</strong></td>
+                <td>2.058 m</td>
+                <td>11.659 m</td>
+                <td>2.431 m</td>
+              </tr>
+              <tr>
+                <td>ATE RMSE &darr;</td>
+                <td class="col-highlight">0.358 m</td>
+                <td>0.360 m</td>
+                <td><strong>0.355 m</strong></td>
+                <td>12.627 m</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td class="has-text-left" rowspan="4"><strong>M3DGR</strong><br><small>5 seqs</small></td>
+                <td>PSNR &uarr;</td>
+                <td class="col-highlight">22.48 dB</td>
+                <td><strong>23.39 dB</strong></td>
+                <td>22.76 dB</td>
+                <td>22.38 dB</td>
+                <td>15.17 dB</td>
+              </tr>
+              <tr>
+                <td>SSIM &uarr;</td>
+                <td class="col-highlight">0.679</td>
+                <td>0.730</td>
+                <td>0.726</td>
+                <td><strong>0.732</strong></td>
+                <td>0.452</td>
+              </tr>
+              <tr>
+                <td>Depth MAE &darr;</td>
+                <td class="col-highlight"><strong>1.716 m</strong></td>
+                <td>3.247 m</td>
+                <td>3.687 m</td>
+                <td>7.602 m</td>
+                <td>6.284 m</td>
+              </tr>
+              <tr>
+                <td>ATE RMSE &darr;</td>
+                <td class="col-highlight">0.374 m</td>
+                <td><strong>0.344 m</strong></td>
+                <td>0.379 m</td>
+                <td>29.316 m</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td class="has-text-left" rowspan="3"><strong>WHOLE</strong><br><small>2 seqs</small></td>
+                <td>PSNR &uarr;</td>
+                <td class="col-highlight">28.42 dB</td>
+                <td><strong>30.41 dB</strong></td>
+                <td>29.37 dB</td>
+                <td>23.82 dB</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>SSIM &uarr;</td>
+                <td class="col-highlight">0.862</td>
+                <td><strong>0.896</strong></td>
+                <td>0.883</td>
+                <td>0.766</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>Depth MAE &darr;</td>
+                <td class="col-highlight"><strong>0.378 m</strong></td>
+                <td>0.815 m</td>
+                <td>1.083 m</td>
+                <td>8.662 m</td>
+                <td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Crisp Inline SVG Visual Summary Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h3>PSNR Comparison Across Benchmarks</h3>
+          </div>
+          <div class="chart-legend">
+            <span><i class="swatch" style="background:#183C53;"></i> EdgeLIVO-GS</span>
+            <span><i class="swatch" style="background:#008B87;"></i> GOLD-SLAM</span>
+            <span><i class="swatch" style="background:#D97736;"></i> Gaussian-LIC2</span>
+            <span><i class="swatch" style="background:#94A3B8;"></i> GOLD-SLAM (Orin NX)</span>
+          </div>
+        </div>
+        <div class="svg-chart-wrap">
+          <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PSNR comparison bar chart across M2DGR, M3DGR, and WHOLE">
+            <g stroke="#E2E8F0" stroke-width="1">
+              <line x1="64" y1="205" x2="835" y2="205"/>
+              <line x1="64" y1="157" x2="835" y2="157" stroke-dasharray="4 3"/>
+              <line x1="64" y1="109" x2="835" y2="109" stroke-dasharray="4 3"/>
+              <line x1="64" y1="61" x2="835" y2="61" stroke-dasharray="4 3"/>
+              <line x1="64" y1="15" x2="835" y2="15" stroke-dasharray="4 3"/>
+            </g>
+            <g fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="end">
+              <text x="54" y="209">0</text>
+              <text x="54" y="161">10</text>
+              <text x="54" y="113">20</text>
+              <text x="54" y="65">30</text>
+              <text x="54" y="19">35 dB</text>
+            </g>
+
+            <!-- Group 1: M2DGR -->
+            <g transform="translate(105, 0)">
+              <rect x="0" y="87.8" width="38" height="117.2" rx="4" fill="#183C53"/>
+              <text x="19" y="81.8" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="11.5" font-weight="700">21.58</text>
+
+              <rect x="44" y="103.4" width="38" height="101.6" rx="4" fill="#008B87"/>
+              <text x="63" y="97.4" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">18.72</text>
+
+              <rect x="88" y="102.2" width="38" height="102.8" rx="4" fill="#D97736"/>
+              <text x="107" y="96.2" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">18.94</text>
+
+              <rect x="132" y="118.2" width="38" height="86.8" rx="4" fill="#94A3B8"/>
+              <text x="151" y="112.2" text-anchor="middle" fill="#64748B" font-family="Google Sans, sans-serif" font-size="11">15.99</text>
+
+              <text x="85" y="229" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="13" font-weight="700">M2DGR (4 Seqs)</text>
+            </g>
+
+            <!-- Group 2: M3DGR -->
+            <g transform="translate(365, 0)">
+              <rect x="0" y="83.0" width="38" height="122.0" rx="4" fill="#183C53"/>
+              <text x="19" y="77.0" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="11.5" font-weight="700">22.48</text>
+
+              <rect x="44" y="78.0" width="38" height="127.0" rx="4" fill="#008B87"/>
+              <text x="63" y="72.0" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">23.39</text>
+
+              <rect x="88" y="81.4" width="38" height="123.6" rx="4" fill="#D97736"/>
+              <text x="107" y="75.4" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">22.76</text>
+
+              <rect x="132" y="122.6" width="38" height="82.4" rx="4" fill="#94A3B8"/>
+              <text x="151" y="116.6" text-anchor="middle" fill="#64748B" font-family="Google Sans, sans-serif" font-size="11">15.17</text>
+
+              <text x="85" y="229" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="13" font-weight="700">M3DGR (5 Seqs)</text>
+            </g>
+
+            <!-- Group 3: WHOLE -->
+            <g transform="translate(635, 0)">
+              <rect x="0" y="50.7" width="44" height="154.3" rx="4" fill="#183C53"/>
+              <text x="22" y="44.7" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="11.5" font-weight="700">28.42</text>
+
+              <rect x="52" y="39.9" width="44" height="165.1" rx="4" fill="#008B87"/>
+              <text x="74" y="33.9" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">30.41</text>
+
+              <rect x="104" y="45.6" width="44" height="159.4" rx="4" fill="#D97736"/>
+              <text x="126" y="39.6" text-anchor="middle" fill="#475569" font-family="Google Sans, sans-serif" font-size="11">29.37</text>
+
+              <text x="74" y="229" text-anchor="middle" fill="#183C53" font-family="Google Sans, sans-serif" font-size="13" font-weight="700">WHOLE (2 Seqs)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title is-3" style="margin-bottom: 0;">BibTeX</h2>
+        <button class="button is-small is-light is-rounded" id="copyBibtexBtn" type="button">
+          <span class="icon is-small"><i class="fas fa-copy"></i></span>
+          <span>Copy</span>
+        </button>
+      </div>
+      <pre><code id="bibtexCode">@article{edgelivogs2026,
+  title={EdgeLIVO-GS: Real-Time Outdoor LiDAR-Inertial-Visual Gaussian Splatting},
+  author={Anonymous Authors},
+  journal={Under Review},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- CC BY-SA 4.0 Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              This website is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+            <p>
+              Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> and the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./static/js/index.js"></script>
+</body>
+</html>
