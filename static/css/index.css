@@ -12,6 +12,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--surface);
 }
 
 body {
@@ -90,10 +91,7 @@ body {
 }
 
 .title-accent {
-  background: linear-gradient(120deg, var(--ink) 0%, var(--teal) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--teal);
 }
 
 .publication-authors {
@@ -742,6 +740,35 @@ body {
   vertical-align: -1px;
 }
 
+.swatch-ours {
+  background: var(--ink);
+}
+
+.psnr-chart-svg .chart-grid {
+  stroke: #E2E8F0;
+}
+
+.psnr-chart-svg .chart-axis {
+  fill: #64748B;
+}
+
+.psnr-chart-svg .bar-ours {
+  fill: #183C53;
+}
+
+.psnr-chart-svg .val-ours,
+.psnr-chart-svg .chart-group-label {
+  fill: #183C53;
+}
+
+.psnr-chart-svg .val-base {
+  fill: #475569;
+}
+
+.psnr-chart-svg .val-muted {
+  fill: #64748B;
+}
+
 .svg-chart-wrap {
   overflow-x: auto;
 }
@@ -806,5 +833,263 @@ body {
   }
   .kpi-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Native Dark Mode Support (prevents invisible titles/text in dark browsers) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #38BDF8;
+    --ink-dark: #0284C7;
+    --teal: #2DD4BF;
+    --amber: #FB923C;
+    --surface: #0B1120;
+    --surface-alt: #111827;
+    --border: #263449;
+    --text: #CBD5E1;
+    --muted: #94A3B8;
+  }
+
+  html,
+  body,
+  .hero,
+  .section {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+  }
+
+  .section-tinted {
+    background-color: var(--surface-alt) !important;
+    border-top-color: #1E293B;
+    border-bottom-color: #1E293B;
+  }
+
+  .navbar.has-shadow-subtle {
+    background-color: rgba(11, 17, 32, 0.94) !important;
+    border-bottom-color: #1E293B;
+  }
+
+  .navbar-menu {
+    background-color: #0B1120;
+  }
+
+  .navbar-burger {
+    color: #E2E8F0;
+  }
+
+  .navbar-item {
+    color: #CBD5E1 !important;
+  }
+
+  .navbar-item:hover {
+    color: #38BDF8 !important;
+  }
+
+  .brand-title {
+    color: #F8FAFC !important;
+  }
+
+  .status-pill {
+    background: #162235;
+    border-color: #2A3E59;
+    color: #BAE6FD;
+  }
+
+  .title,
+  .publication-title,
+  .section-heading,
+  .chart-header h3,
+  .kpi-value,
+  .telemetry-item strong,
+  .content strong,
+  strong {
+    color: #F8FAFC !important;
+  }
+
+  .title-accent {
+    color: #2DD4BF !important;
+  }
+
+  .publication-authors {
+    color: #E2E8F0;
+  }
+
+  .publication-affiliations,
+  .section-subtitle,
+  .media-caption,
+  .figure-caption,
+  .demo-stat,
+  .chart-legend,
+  .kpi-sub,
+  .t-label {
+    color: #94A3B8 !important;
+  }
+
+  .kpi-label,
+  .telemetry-item:first-child strong {
+    color: #7DD3FC !important;
+  }
+
+  .button.is-primary-ink {
+    background-color: #0284C7;
+    border-color: #0284C7;
+    color: #FFFFFF;
+  }
+
+  .button.is-primary-ink:hover {
+    background-color: #0369A1;
+  }
+
+  .button.is-primary-teal {
+    background-color: #0D9488;
+    border-color: #0D9488;
+    color: #FFFFFF;
+  }
+
+  .button.is-primary-teal:hover {
+    background-color: #0F766E;
+  }
+
+  .kpi-card,
+  .demo-card,
+  .telemetry-bar,
+  .chart-card,
+  #BibTeX pre {
+    background: #162032 !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+  }
+
+  #BibTeX code {
+    color: #E2E8F0 !important;
+    background: transparent !important;
+  }
+
+  .tldr-box {
+    background: linear-gradient(135deg, #132238 0%, #102A30 100%) !important;
+    border-color: #26425A !important;
+    border-left-color: #2DD4BF !important;
+    color: #E2E8F0 !important;
+  }
+
+  .tldr-title {
+    color: #7DD3FC !important;
+  }
+
+  .demo-tag.tag-ink {
+    background: #1B314A;
+    color: #7DD3FC;
+  }
+
+  .demo-tag.tag-teal {
+    background: #113537;
+    color: #5EEAD4;
+  }
+
+  .view-switch {
+    background: #162032;
+    border: 1px solid var(--border);
+  }
+
+  .view-switch-btn {
+    color: #94A3B8;
+  }
+
+  .view-switch-btn.is-active {
+    background: #23334D;
+    color: #F8FAFC;
+  }
+
+  .compare-tab {
+    background: #162032;
+    border-color: #2A3A52;
+    color: #CBD5E1;
+  }
+
+  .compare-tab:hover {
+    border-color: #38BDF8;
+    color: #F8FAFC;
+  }
+
+  .compare-tab.is-active {
+    background: #0284C7;
+    border-color: #0284C7;
+    color: #FFFFFF;
+  }
+
+  .media-frame,
+  .gif-stage,
+  .compare-stage,
+  .figure-bordered {
+    border-color: #2A3A52 !important;
+  }
+
+  .academic-table {
+    background-color: #162032 !important;
+    color: #CBD5E1 !important;
+    border-top-color: #64748B;
+    border-bottom-color: #64748B;
+  }
+
+  .academic-table thead th {
+    color: #F8FAFC !important;
+    border-bottom-color: #475569 !important;
+    background-color: #1B283D !important;
+  }
+
+  .academic-table tbody td {
+    border-color: #25344B !important;
+    color: #CBD5E1 !important;
+  }
+
+  .academic-table code {
+    background-color: #1E293B;
+    color: #7DD3FC;
+  }
+
+  .col-highlight {
+    background-color: #183047 !important;
+    color: #E0F2FE !important;
+  }
+
+  .swatch-ours {
+    background: #38BDF8;
+  }
+
+  .psnr-chart-svg .chart-grid {
+    stroke: #263449;
+  }
+
+  .psnr-chart-svg .chart-axis,
+  .psnr-chart-svg .val-muted {
+    fill: #94A3B8;
+  }
+
+  .psnr-chart-svg .bar-ours {
+    fill: #38BDF8;
+  }
+
+  .psnr-chart-svg .val-ours {
+    fill: #7DD3FC;
+  }
+
+  .psnr-chart-svg .val-base,
+  .psnr-chart-svg .chart-group-label {
+    fill: #E2E8F0;
+  }
+
+  .footer {
+    background-color: #0B1120 !important;
+    border-top-color: #1E293B;
+    color: #94A3B8;
+  }
+
+  .footer a {
+    color: #7DD3FC;
+  }
+
+  .button.is-light {
+    background-color: #1E293B;
+    color: #E2E8F0;
   }
 }
